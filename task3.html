@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Fun Quiz + Joke Generator 😄</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #89f7fe, #66a6ff);
+      margin: 0;
+      padding: 0;
+      text-align: center;
+      color: #222;
+      transition: all 0.4s ease;
+    }
+
+    h1 {
+      margin-top: 30px;
+      color: #fff;
+      text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.95);
+      width: 90%;
+      max-width: 600px;
+      margin: 20px auto;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      transition: background 0.4s ease;
+    }
+
+    button, select {
+      display: block;
+      width: 90%;
+      max-width: 400px;
+      margin: 12px auto;
+      padding: 12px;
+      font-size: 16px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.3s ease;
+    }
+
+    button {
+      background: #007bff;
+      color: white;
+    }
+
+    button:hover {
+      background: #0056b3;
+    }
+
+    #nextBtn {
+      background: #28a745;
+    }
+
+    #nextBtn:hover {
+      background: #1e7e34;
+    }
+
+    select {
+      background: #f1f1f1;
+    }
+
+    #score {
+      font-weight: bold;
+      color: #fff;
+      margin: 10px;
+      font-size: 18px;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+    }
+
+    #progressContainer {
+      width: 90%;
+      max-width: 600px;
+      margin: 0 auto 30px;
+      background: #ccc;
+      border-radius: 30px;
+      height: 20px;
+      overflow: hidden;
+    }
+
+    #progressBar {
+      background: #28a745;
+      height: 100%;
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    #joke {
+      margin-top: 15px;
+      font-size: 18px;
+      font-style: italic;
+      color: #444;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🎉 Fun Quiz & Joke Generator</h1>
+
+  <div id="quiz" class="card"></div>
+
+  <button id="nextBtn">Next ➡️</button>
+
+  <div id="score"></div>
+
+  <div id="progressContainer">
+    <div id="progressBar"></div>
+  </div>
+
+  <div id="jokeSection" class="card">
+    <h2>🤣 Random Joke</h2>
+    <select id="jokeType">
+      <option value="any">Any</option>
+      <option value="programming">Programming</option>
+      <option value="general">General</option>
+    </select>
+    <button id="newJoke">New Joke 🔁</button>
+    <div id="joke">Loading...</div>
+  </div>
+
+  <script>
+    const quizData = [
+      {
+        question: "Software is defined as ___________?",
+        options: [
+          "set of programs, documentation & configuration of data",
+          "set of programs",
+          "documentation and configuration of data",
+          "None of the mentioned"
+        ],
+        answer: "set of programs, documentation & configuration of data"
+      },
+      {
+        question: "What is Software Engineering?",
+        options: [
+          "Designing a software",
+          "Testing a software",
+          "Application of engineering principles to the design a software",
+          "None of the above"
+        ],
+        answer: "Application of engineering principles to the design a software"
+      },
+      {
+        question: "HTML stands for? (Pick the one that sounds less ridiculous)",
+        options: [
+          "Hyper Text Makeup Language 💄",
+          "Hyper Text Markup Language 📜",
+          "Home Tool Markup Language 🏠"
+        ],
+        answer: "Hyper Text Markup Language 📜"
+      },
+      {
+        question: "Why did the JavaScript developer go broke? 💸",
+        options: [
+          "Because he lost his class",
+          "Because he couldn't 'return' anything",
+          "Because arrays cost too much"
+        ],
+        answer: "Because he lost his class"
+      }
+    ];
+
+    let current = 0;
+    let score = 0;
+    let answered = false; // to prevent multiple answers per question
+
+    const quizEl = document.getElementById("quiz");
+    const scoreEl = document.getElementById("score");
+    const nextBtn = document.getElementById("nextBtn");
+    const progressBar = document.getElementById("progressBar");
+
+    function loadQuestion() {
+      answered = false;
+      const q = quizData[current];
+      quizEl.innerHTML = `<h3>${q.question}</h3>`;
+      
+      q.options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.textContent = opt;
+        btn.addEventListener("click", () => checkAnswer(opt, btn));
+        quizEl.appendChild(btn);
+      });
+
+      updateProgress();
+    }
+
+    function checkAnswer(selected, button) {
+      if (answered) return; // ignore if already answered
+      
+      answered = true;
+      const correct = quizData[current].answer;
+
+      // Disable all buttons after answering
+      const buttons = quizEl.querySelectorAll("button");
+      buttons.forEach(btn => btn.disabled = true);
+
+      if (selected === correct) {
+        score++;
+        button.style.backgroundColor = "#28a745";
+        alert("✅ Correct! 🎉");
+      } else {
+        button.style.backgroundColor = "#dc3545";
+        alert(`❌ Oops! The correct answer was:\n"${correct}"`);
+      }
+    }
+
+    nextBtn.addEventListener("click", () => {
+      if (!answered) {
+        alert("Please select an answer before moving to the next question.");
+        return;
+      }
+      current++;
+      if (current < quizData.length) {
+        loadQuestion();
+      } else {
+        quizEl.innerHTML = "<h2>🎯 Quiz Finished!</h2>";
+        scoreEl.textContent = `You scored ${score} / ${quizData.length} — ${
+          score === quizData.length ? "Perfect! 🏆" : "Nice try! Keep going! 💪"
+        }`;
+        progressBar.style.width = "100%";
+        nextBtn.style.display = "none";
+      }
+    });
+
+    function updateProgress() {
+      const percent = (current / quizData.length) * 100;
+      progressBar.style.width = percent + "%";
+    }
+
+    loadQuestion();
+
+    // Joke Generator
+    const jokeEl = document.getElementById("joke");
+    const jokeBtn = document.getElementById("newJoke");
+    const jokeTypeSelect = document.getElementById("jokeType");
+
+    const localJokes = {
+      programming: [
+        "Why do programmers prefer dark mode? Because light attracts bugs 🪲.",
+        "My code doesn’t work. I have no idea why. My code works. I have no idea why. 🌀",
+        "Why was the function sad? Because it didn’t get called 😢."
+      ],
+      general: [
+        "I told my fridge a joke. Now it’s chilling 🧊.",
+        "Why don’t eggs tell jokes? They’d crack each other up 🥚.",
+        "I asked my bed for advice. It said ‘sleep on it’ 😴."
+      ],
+      any: [
+        "I named my dog ‘5 Miles’ so I can say I walk 5 Miles every day 🐕.",
+        "They said ‘don’t try this at home’… so I went to my friend’s house instead 😏.",
+        "I tried to write a joke about pizza… but it was too cheesy 🍕."
+      ]
+    };
+
+    async function getJoke() {
+      jokeEl.textContent = "Loading giggles...";
+      const type = jokeTypeSelect.value;
+
+      if (Math.random() < 0.5) {
+        let jokeArray = type === "programming" ? localJokes.programming
+                       : type === "general" ? localJokes.general
+                       : localJokes.any;
+        jokeEl.textContent = jokeArray[Math.floor(Math.random() * jokeArray.length)];
+        return;
+      }
+
+      let url;
+      if (type === "programming") {
+        url = "https://v2.jokeapi.dev/joke/Programming?type=single";
+      } else if (type === "general") {
+        url = "https://v2.jokeapi.dev/joke/Miscellaneous?type=single";
+      } else {
+        url = "https://v2.jokeapi.dev/joke/Any?type=single";
+      }
+
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        jokeEl.textContent = data.joke || `${data.setup} - ${data.delivery}`;
+      } catch (error) {
+        jokeEl.textContent = "Oops! Even the internet forgot the punchline 🤦‍♂️.";
+      }
+    }
+
+    jokeBtn.addEventListener("click", getJoke);
+    jokeTypeSelect.addEventListener("change", getJoke);
+
+    getJoke(); // Load first joke on start
+  </script>
+
+</body>
+</html>
